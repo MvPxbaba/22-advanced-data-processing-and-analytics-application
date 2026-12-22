@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics Dashboard - Task 22</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-name">Task Analytics</a>
+      <!-- navigation tabs for dashboard and event loop demo -->
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html" class="nav-link active">Dashboard</a>
+        <a href="execution-order.html" class="nav-link">Execution Order</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div class="page-intro">
+      <h1 class="page-title">Task Analytics Dashboard</h1>
+      <p class="page-subtitle">Sample dataset processed with Map, Set, WeakMap, Symbol, iterators, and pure functions.</p>
+    </div>
+
+    <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- filled from js/ui.js -->
+    <section class="summary-cards" id="summary-cards" aria-label="Summary metrics"></section>
+
+    <!-- category and status breakdown -->
+    <section class="stats-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Category Statistics</h2>
+          <span class="meta-text" id="cache-info">Cache: ready</span>
+        </div>
+        <div id="category-stats" class="stats-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Status Distribution</h2>
+          <span class="meta-text" id="unique-summary">0 unique users</span>
+        </div>
+        <div id="status-distribution" class="stats-list"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Records</h2>
+        <div class="header-actions">
+          <button type="button" id="btn-empty-test" class="btn btn-danger-outline">Test Empty Data</button>
+          <button type="button" id="btn-reset-data" class="btn btn-accent-outline">Reset Data</button>
+        </div>
+      </div>
+
+    <!-- search and dropdown filters -->
+      <div class="controls-bar">
+        <div class="control-group control-search">
+          <label for="search-input" class="control-label">Search (ID, title, user)</label>
+          <input type="text" id="search-input" class="control-input" placeholder="e.g. TSK-012 or dashboard">
+        </div>
+
+        <div class="control-group">
+          <label for="filter-category" class="control-label">Category</label>
+          <select id="filter-category" class="control-input"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="filter-status" class="control-label">Status</label>
+          <select id="filter-status" class="control-input"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="filter-user" class="control-label">Assigned User</label>
+          <select id="filter-user" class="control-input"></select>
+        </div>
+
+        <div class="control-group">
+          <label for="filter-priority" class="control-label">Priority</label>
+          <select id="filter-priority" class="control-input"></select>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="dedupe-controls">
+          <label for="dedupe-field" class="control-label-inline">Remove duplicates by</label>
+          <select id="dedupe-field" class="control-input control-compact">
+            <option value="title">Title</option>
+            <option value="category">Category</option>
+            <option value="status">Status</option>
+            <option value="assignedUser">Assigned User</option>
+            <option value="priority">Priority</option>
+          </select>
+          <button type="button" id="btn-dedupe" class="btn btn-secondary">Deduplicate</button>
+        </div>
+
+        <button type="button" id="btn-clear-filters" class="btn btn-subtle">Clear Filters</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="data-table">
+          <thead>
+            <tr>
+              <th>
+                <button type="button" class="sort-header" data-sort="id">
+                  ID <span class="sort-arrow" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Assigned User</th>
+              <th>Priority</th>
+              <th>
+                <button type="button" class="sort-header" data-sort="date">
+                  Date <span class="sort-arrow" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th>
+                <button type="button" class="sort-header" data-sort="value">
+                  Value <span class="sort-arrow" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <p id="empty-state" class="empty-state" hidden>No matching records found.</p>
+
+      <div class="pagination-bar" id="pagination-bar"></div>
+    </section>
+
+    <!-- batch generator and lookup speed check -->
+    <section class="stats-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Generator Batch Viewer</h2>
+          <div class="header-actions">
+            <button type="button" id="btn-next-batch" class="btn btn-primary">Next 10 Records</button>
+            <button type="button" id="btn-reset-batch" class="btn btn-secondary">Restart</button>
+          </div>
+        </div>
+        <p class="meta-text panel-note">Uses a generator function to read 10 records at a time lazily.</p>
+        <div id="batch-output" class="output-box"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Performance Comparison (Array vs Map)</h2>
+          <div class="header-actions">
+            <label class="benchmark-toggle">
+              <input type="checkbox" id="benchmark-scale"> 10,000 records
+            </label>
+            <button type="button" id="btn-run-benchmark" class="btn btn-primary">Run Benchmark</button>
+          </div>
+        </div>
+        <p class="meta-text panel-note">Compares <code>Array.find()</code> and <code>Map.get()</code> using <code>performance.now()</code>.</p>
+        <div id="benchmark-output" class="output-box"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Symbol, WeakMap, and Custom Iterator Notes</h2>
+      </div>
+      <div id="runtime-notes" class="notes-grid"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

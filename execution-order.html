@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Execution Order Demo - Task 22</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- top bar stays shared across both pages -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-name">Task Analytics</a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="index.html" class="nav-link">Dashboard</a>
+        <a href="execution-order.html" class="nav-link active">Execution Order</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div class="page-intro">
+      <h1 class="page-title">JavaScript Execution Order Demo</h1>
+      <p class="page-subtitle">Compare synchronous code, Promise callbacks, queueMicrotask(), and setTimeout().</p>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Run Scheduling Demo</h2>
+        <div class="header-actions">
+          <button type="button" id="btn-run-demo" class="btn btn-primary">Run Demo</button>
+          <button type="button" id="btn-clear-demo" class="btn btn-secondary">Clear Output</button>
+        </div>
+      </div>
+
+      <p class="meta-text panel-note">Output appears below in exact execution order and is also logged to the browser console.</p>
+
+      <!-- demo steps get added here -->
+      <ol id="execution-log" class="execution-log"></ol>
+      <p id="demo-empty-state" class="empty-state">Click "Run Demo" to observe the event loop order.</p>
+    </section>
+
+    <!-- reference table and short notes -->
+    <section class="stats-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Expected Queue Order</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Priority</th>
+                <th>Queue</th>
+                <th>Examples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Call Stack (Sync)</td>
+                <td>Regular statements, function calls</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Microtask Queue</td>
+                <td><code>Promise.then()</code>, <code>queueMicrotask()</code></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>Task Queue (Macrotask)</td>
+                <td><code>setTimeout()</code>, timer callbacks</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Why This Order Happens</h2>
+        </div>
+        <ul class="plain-list">
+          <li>All synchronous code runs first until the call stack is empty.</li>
+          <li>Next, the event loop drains the entire microtask queue before any macrotask.</li>
+          <li>Microtasks scheduled inside another microtask still run before <code>setTimeout()</code>.</li>
+          <li>Finally, macrotasks run one at a time in timer/scheduling order.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/execution-order.js"></script>
+</body>
+</html>
